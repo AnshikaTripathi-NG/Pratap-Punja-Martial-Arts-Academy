@@ -23,6 +23,7 @@ import AdminGallery from './pages/admin/AdminGallery';
 import AdminAdmissions from './pages/admin/AdminAdmissions';
 import AdminMessages from './pages/admin/AdminMessages';
 import AdminSettings from './pages/admin/AdminSettings';
+import NotFoundPage from './pages/public/NotFoundPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -65,6 +66,8 @@ function AppRoutes() {
         <Route path="/admin/messages" element={<AdminMessages />} />
         <Route path="/admin/settings" element={<AdminSettings />} />
       </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

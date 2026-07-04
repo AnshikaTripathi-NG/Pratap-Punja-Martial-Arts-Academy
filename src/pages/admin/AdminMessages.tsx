@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { FiSearch, FiMail, FiCheck } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
 
 export default function AdminMessages() {
   const { messages, setMessages } = useData();
+  const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
+  const [search, setSearch] = useState('');
 
   const toggleRead = (id: string) => {
     setMessages(messages.map((m) => (m.id === id ? { ...m, read: !m.read } : m)));
@@ -13,6 +17,20 @@ export default function AdminMessages() {
 
   const unread = messages.filter((m) => !m.read);
 
+  const filtered = messages
+    .filter((m) => {
+      if (filter === 'unread') return !m.read;
+      if (filter === 'read') return m.read;
+      return true;
+    })
+    .filter((m) =>
+      m.name.toLowerCase().includes(search.toLowerCase()) ||
+      m.email.toLowerCase().includes(search.toLowerCase()) ||
+      m.subject.toLowerCase().includes(search.toLowerCase()) ||
+      m.message.toLowerCase().includes(search.toLowerCase())
+    )
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
   return (
     <div>
       <div className="mb-8">
@@ -20,8 +38,47 @@ export default function AdminMessages() {
         <p className="text-gray-500">Contact form submissions ({unread.length} unread)</p>
       </div>
 
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setFilter('all')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              filter === 'all' ? 'bg-royal-blue text-white' : 'bg-white text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            All ({messages.length})
+          </button>
+          <button
+            onClick={() => setFilter('unread')}
+            className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              filter === 'unread' ? 'bg-royal-blue text-white' : 'bg-white text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <FiMail size={14} /> Unread ({unread.length})
+          </button>
+          <button
+            onClick={() => setFilter('read')}
+            className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              filter === 'read' ? 'bg-royal-blue text-white' : 'bg-white text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <FiCheck size={14} /> Read ({messages.length - unread.length})
+          </button>
+        </div>
+        <div className="relative">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search messages..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10 pr-4 py-2 border rounded-lg w-56"
+          />
+        </div>
+      </div>
+
       <div className="space-y-3">
-        {messages.map((msg) => (
+        {filtered.map((msg) => (
           <div
             key={msg.id}
             className={`bg-white rounded-xl shadow-sm p-5 ${!msg.read ? 'border-l-4 border-royal-blue' : ''}`}
@@ -44,6 +101,12 @@ export default function AdminMessages() {
                 >
                   {msg.read ? 'Mark Unread' : 'Mark Read'}
                 </button>
+                <a
+                  href={`mailto:${msg.email}?subject=Re: ${msg.subject}`}
+                  className="px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"
+                >
+                  Reply
+                </a>
                 <button
                   onClick={() => handleDelete(msg.id)}
                   className="px-3 py-1.5 text-sm text-red-500 border border-red-200 rounded-lg hover:bg-red-50"
@@ -54,9 +117,9 @@ export default function AdminMessages() {
             </div>
           </div>
         ))}
-        {messages.length === 0 && (
+        {filtered.length === 0 && (
           <div className="bg-white rounded-xl shadow-sm p-8 text-center text-gray-400">
-            No messages yet
+            {messages.length === 0 ? 'No messages yet' : 'No messages match your filter'}
           </div>
         )}
       </div>

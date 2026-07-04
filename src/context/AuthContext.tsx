@@ -5,12 +5,23 @@ interface AuthContextType {
   adminEmail: string;
   login: (email: string, password: string) => boolean;
   logout: () => void;
+  changePassword: (currentPassword: string, newPassword: string) => boolean;
+  changeEmail: (currentPassword: string, newEmail: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const ADMIN_EMAIL = 'admin@pratappunja.com';
-const ADMIN_PASSWORD = 'ppma2024';
+const DEFAULT_ADMIN_EMAIL = 'anshika.t@navgurukul.org';
+const DEFAULT_ADMIN_PASSWORD = 'JagpalSir32';
+
+function getStoredCredentials() {
+  const storedEmail = localStorage.getItem('ppma_admin_email_stored');
+  const storedPassword = localStorage.getItem('ppma_admin_password_stored');
+  return {
+    email: storedEmail || DEFAULT_ADMIN_EMAIL,
+    password: storedPassword || DEFAULT_ADMIN_PASSWORD,
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -21,7 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const login = (email: string, password: string): boolean => {
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+    const creds = getStoredCredentials();
+    if (email === creds.email && password === creds.password) {
       setIsAuthenticated(true);
       setAdminEmail(email);
       localStorage.setItem('ppma_admin_auth', 'true');
@@ -38,8 +50,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('ppma_admin_email');
   };
 
+  const changePassword = (currentPassword: string, newPassword: string): boolean => {
+    const creds = getStoredCredentials();
+    if (currentPassword !== creds.password) {
+      return false;
+    }
+    if (newPassword.length < 6) {
+      return false;
+    }
+    localStorage.setItem('ppma_admin_password_stored', newPassword);
+    return true;
+  };
+
+  const changeEmail = (currentPassword: string, newEmail: string): boolean => {
+    const creds = getStoredCredentials();
+    if (currentPassword !== creds.password) {
+      return false;
+    }
+    if (!newEmail.includes('@')) {
+      return false;
+    }
+    localStorage.setItem('ppma_admin_email_stored', newEmail);
+    setAdminEmail(newEmail);
+    localStorage.setItem('ppma_admin_email', newEmail);
+    return true;
+  };
+
   return (
-    <AuthContext.Provider value={{ isAuthenticated, adminEmail, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, adminEmail, login, logout, changePassword, changeEmail }}>
       {children}
     </AuthContext.Provider>
   );

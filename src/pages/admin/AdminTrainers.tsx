@@ -118,15 +118,27 @@ export default function AdminTrainers() {
                   <textarea rows={3} value={editing.achievements.join('\n')} onChange={(e) => setEditing({ ...editing, achievements: e.target.value.split('\n').filter(Boolean) })} className="w-full px-4 py-2 border rounded-lg resize-none" />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Instagram</label>
-                    <input type="text" value={editing.socialLinks.instagram || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, instagram: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Facebook</label>
-                    <input type="text" value={editing.socialLinks.facebook || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, facebook: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
-                  </div>
-                </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Instagram</label>
+                     <input type="text" value={editing.socialLinks.instagram || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, instagram: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Facebook</label>
+                     <input type="text" value={editing.socialLinks.facebook || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, facebook: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">Twitter</label>
+                     <input type="text" value={editing.socialLinks.twitter || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, twitter: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn</label>
+                     <input type="text" value={editing.socialLinks.linkedin || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, linkedin: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
+                   </div>
+                   <div>
+                     <label className="block text-sm font-medium text-gray-700 mb-1">YouTube</label>
+                     <input type="text" value={editing.socialLinks.youtube || ''} onChange={(e) => setEditing({ ...editing, socialLinks: { ...editing.socialLinks, youtube: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" />
+                   </div>
+                 </div>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={editing.published} onChange={(e) => setEditing({ ...editing, published: e.target.checked })} className="rounded" />
                   <span className="text-sm text-gray-700">Published</span>

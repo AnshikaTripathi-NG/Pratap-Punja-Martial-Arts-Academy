@@ -1,10 +1,13 @@
 import PlaceholderImage from './PlaceholderImage';
 
+import { useState } from 'react';
+
 interface MediaRendererProps {
   src: string;
   alt?: string;
   className?: string;
   placeholderText?: string;
+  placeholderIcon?: string;
   type?: 'image' | 'video' | 'youtube';
 }
 
@@ -29,10 +32,13 @@ export default function MediaRenderer({
   alt = '',
   className = '',
   placeholderText = 'Image',
+  placeholderIcon = '🖼️',
   type = 'image',
 }: MediaRendererProps) {
-  if (!src || !isSafeUrl(src)) {
-    return <PlaceholderImage text={placeholderText} className={className} />;
+  const [imgError, setImgError] = useState(false);
+
+  if (!src || !isSafeUrl(src) || imgError) {
+    return <PlaceholderImage text={placeholderText} className={className} icon={placeholderIcon} />;
   }
 
   if (type === 'youtube' || src.includes('youtube.com') || src.includes('youtu.be')) {
@@ -65,9 +71,7 @@ export default function MediaRenderer({
       alt={alt}
       className={className}
       loading="lazy"
-      onError={(e) => {
-        (e.target as HTMLImageElement).style.display = 'none';
-      }}
+      onError={() => setImgError(true)}
     />
   );
 }

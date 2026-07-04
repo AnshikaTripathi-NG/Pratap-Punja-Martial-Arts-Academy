@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiPlus, FiTrash2, FiSave, FiX, FiEye, FiEyeOff, FiImage } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiSave, FiX, FiEye, FiEyeOff, FiImage, FiArrowUp, FiArrowDown } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
 import type { GalleryItem } from '../../types';
 
@@ -13,6 +13,8 @@ export default function AdminGallery() {
   const { gallery, setGallery } = useData();
   const [editing, setEditing] = useState<GalleryItem | null>(null);
   const [isNew, setIsNew] = useState(false);
+
+  const sorted = [...gallery].sort((a, b) => a.order - b.order);
 
   const handleSave = () => {
     if (!editing) return;
@@ -28,6 +30,21 @@ export default function AdminGallery() {
     if (confirm('Delete this item?')) setGallery(gallery.filter((g) => g.id !== id));
   };
 
+  const moveOrder = (id: string, direction: 'up' | 'down') => {
+    const s = [...gallery].sort((a, b) => a.order - b.order);
+    const idx = s.findIndex((g) => g.id === id);
+    if (direction === 'up' && idx > 0) {
+      const t = s[idx].order;
+      s[idx] = { ...s[idx], order: s[idx - 1].order };
+      s[idx - 1] = { ...s[idx - 1], order: t };
+    } else if (direction === 'down' && idx < s.length - 1) {
+      const t = s[idx].order;
+      s[idx] = { ...s[idx], order: s[idx + 1].order };
+      s[idx + 1] = { ...s[idx + 1], order: t };
+    }
+    setGallery([...s]);
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
@@ -41,7 +58,7 @@ export default function AdminGallery() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {gallery.map((item) => (
+        {sorted.map((item) => (
           <div key={item.id} className="bg-white rounded-xl shadow-sm overflow-hidden group">
             <div className="aspect-square relative">
               {item.url ? (
@@ -58,6 +75,10 @@ export default function AdminGallery() {
                 </div>
               )}
               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                <div className="flex flex-col gap-1">
+                  <button onClick={() => moveOrder(item.id, 'up')} className="p-1.5 bg-white rounded-full"><FiArrowUp size={14} /></button>
+                  <button onClick={() => moveOrder(item.id, 'down')} className="p-1.5 bg-white rounded-full"><FiArrowDown size={14} /></button>
+                </div>
                 <button onClick={() => { setEditing(item); setIsNew(false); }} className="p-2 bg-white rounded-full"><FiImage size={16} /></button>
                 <button onClick={() => setGallery(gallery.map((g) => g.id === item.id ? { ...g, published: !g.published } : g))} className="p-2 bg-white rounded-full">{item.published ? <FiEyeOff size={16} /> : <FiEye size={16} />}</button>
                 <button onClick={() => handleDelete(item.id)} className="p-2 bg-white rounded-full text-red-500"><FiTrash2 size={16} /></button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiX, FiAward, FiCalendar, FiSearch } from 'react-icons/fi';
+import { FiX, FiAward, FiCalendar, FiSearch, FiInstagram, FiFacebook, FiTwitter, FiLinkedin, FiYoutube } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
 import PlaceholderImage from '../../components/ui/PlaceholderImage';
 import type { Trainer, Student } from '../../types';
@@ -93,7 +93,7 @@ export default function TeamPage() {
 
           {activeTab === 'trainers' && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredTrainers.map((trainer, index) => (
+              {filteredTrainers.length > 0 ? filteredTrainers.map((trainer, index) => (
                 <motion.div
                   key={trainer.id}
                   initial={{ opacity: 0, y: 30 }}
@@ -133,13 +133,18 @@ export default function TeamPage() {
                     </div>
                   </div>
                 </motion.div>
-              ))}
+              )) : (
+                <div className="col-span-full text-center py-16 text-gray-500">
+                  <p className="text-lg">No trainers found</p>
+                  <p className="text-sm mt-1">Try adjusting your search</p>
+                </div>
+              )}
             </div>
           )}
 
           {activeTab === 'students' && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredStudents.map((student, index) => (
+              {filteredStudents.length > 0 ? filteredStudents.map((student, index) => (
                 <motion.div
                   key={student.id}
                   initial={{ opacity: 0, y: 30 }}
@@ -184,7 +189,12 @@ export default function TeamPage() {
                     </div>
                   </div>
                 </motion.div>
-              ))}
+              )) : (
+                <div className="col-span-full text-center py-16 text-gray-500">
+                  <p className="text-lg">No students found</p>
+                  <p className="text-sm mt-1">Try adjusting your search</p>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -271,6 +281,19 @@ function TrainerModal({ trainer, onClose }: { trainer: Trainer; onClose: () => v
               ))}
             </ul>
           </div>
+
+          {(trainer.socialLinks.instagram || trainer.socialLinks.facebook || trainer.socialLinks.twitter || trainer.socialLinks.linkedin || trainer.socialLinks.youtube) && (
+            <div className="mt-6">
+              <h4 className="font-semibold text-royal-blue mb-2">Follow</h4>
+              <div className="flex gap-3">
+                {trainer.socialLinks.instagram && <a href={trainer.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-royal-blue/10 rounded-full flex items-center justify-center text-royal-blue hover:bg-royal-blue hover:text-white transition-colors"><FiInstagram size={18} /></a>}
+                {trainer.socialLinks.facebook && <a href={trainer.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-royal-blue/10 rounded-full flex items-center justify-center text-royal-blue hover:bg-royal-blue hover:text-white transition-colors"><FiFacebook size={18} /></a>}
+                {trainer.socialLinks.twitter && <a href={trainer.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-royal-blue/10 rounded-full flex items-center justify-center text-royal-blue hover:bg-royal-blue hover:text-white transition-colors"><FiTwitter size={18} /></a>}
+                {trainer.socialLinks.linkedin && <a href={trainer.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-royal-blue/10 rounded-full flex items-center justify-center text-royal-blue hover:bg-royal-blue hover:text-white transition-colors"><FiLinkedin size={18} /></a>}
+                {trainer.socialLinks.youtube && <a href={trainer.socialLinks.youtube} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-royal-blue/10 rounded-full flex items-center justify-center text-royal-blue hover:bg-royal-blue hover:text-white transition-colors"><FiYoutube size={18} /></a>}
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
     </motion.div>
@@ -335,6 +358,9 @@ function StudentModal({ student, onClose }: { student: Student; onClose: () => v
                     <div>
                       <p className="text-sm font-medium">{bp.belt}</p>
                       <p className="text-xs text-gray-500">{bp.date}</p>
+                      {bp.certifiedBy && (
+                        <p className="text-xs text-gray-400">by {bp.certifiedBy}</p>
+                      )}
                     </div>
                   </div>
                 ))}

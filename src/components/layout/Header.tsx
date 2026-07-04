@@ -40,11 +40,19 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${
-              isScrolled ? 'bg-royal-blue text-white' : 'bg-white/20 text-white backdrop-blur-sm'
-            }`}>
-              PP
-            </div>
+            {siteSettings.logo ? (
+              <img
+                src={siteSettings.logo}
+                alt={siteSettings.academyName}
+                className={`w-10 h-10 rounded-full object-cover ${isScrolled ? '' : 'border border-white/30'}`}
+              />
+            ) : (
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${
+                isScrolled ? 'bg-royal-blue text-white' : 'bg-white/20 text-white backdrop-blur-sm'
+              }`}>
+                PP
+              </div>
+            )}
             <div className="hidden sm:block">
               <h1
                 className={`text-sm font-bold leading-tight ${
