@@ -14,7 +14,7 @@ import type {
 
 export const siteSettings: SiteSettings = {
   academyName: 'PRATAP PUNJA MARTIAL ARTS ACADEMY',
-  logo: '',
+  logo: '/logo.png',
   tagline: 'Discipline. Strength. Honor.',
   contactInfo: {
     phone: '+91 98765 43210',
@@ -34,7 +34,7 @@ export const siteSettings: SiteSettings = {
 
 export const homeContent: HomeContent = {
   heroSlogan: 'Forge Your Body. Sharpen Your Mind. Master the Art.',
-  heroBackgroundImage: '',
+  heroBackgroundImage: '/froup.jpeg',
   heroVideo: '',
   sensei: {
     name: 'Sensei Jagpal Sir',

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiLock, FiMail, FiAlertCircle } from 'react-icons/fi';
+import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
@@ -9,6 +10,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { login, isAuthenticated } = useAuth();
+  const { siteSettings } = useData();
   const navigate = useNavigate();
 
   if (isAuthenticated) {
@@ -33,11 +35,19 @@ export default function AdminLogin() {
         className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto bg-royal-blue rounded-full flex items-center justify-center mb-4">
-            <FiLock size={24} className="text-white" />
-          </div>
+          {siteSettings.logo ? (
+            <img
+              src={siteSettings.logo}
+              alt={siteSettings.academyName}
+              className="w-16 h-16 mx-auto rounded-full object-cover mb-4"
+            />
+          ) : (
+            <div className="w-16 h-16 mx-auto bg-royal-blue rounded-full flex items-center justify-center mb-4">
+              <FiLock size={24} className="text-white" />
+            </div>
+          )}
           <h1 className="text-2xl font-bold text-royal-blue-dark">Admin Login</h1>
-          <p className="text-gray-500 text-sm mt-1">PRATAP PUNJA MARTIAL ARTS ACADEMY</p>
+          <p className="text-gray-500 text-sm mt-1">{siteSettings.academyName}</p>
         </div>
 
         {error && (
@@ -57,7 +67,7 @@ export default function AdminLogin() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-royal-blue/20"
-                placeholder="admin@pratappunja.com"
+                placeholder="admin@example.com"
               />
             </div>
           </div>
@@ -82,10 +92,6 @@ export default function AdminLogin() {
             Sign In
           </button>
         </form>
-
-        <p className="text-center text-xs text-gray-400 mt-6">
-          Demo: admin@pratappunja.com / ppma2024
-        </p>
       </motion.div>
     </div>
   );

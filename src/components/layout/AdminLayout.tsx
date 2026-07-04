@@ -8,6 +8,8 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 
+import { useData } from '../../context/DataContext';
+
 const sidebarLinks = [
   { path: '/admin/dashboard', label: 'Dashboard', icon: <FiGrid size={18} /> },
   { path: '/admin/home', label: 'Home Management', icon: <FiHome size={18} /> },
@@ -28,6 +30,7 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, adminEmail } = useAuth();
+  const { siteSettings } = useData();
 
   const handleLogout = () => {
     logout();
@@ -39,9 +42,13 @@ export default function AdminLayout() {
       <aside className="hidden lg:flex flex-col w-64 bg-navy text-white fixed inset-y-0 left-0 z-30">
         <div className="p-4 border-b border-white/10">
           <Link to="/admin/dashboard" className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-saffron rounded-lg flex items-center justify-center font-bold text-sm">
-              PP
-            </div>
+            {siteSettings.logo ? (
+              <img src={siteSettings.logo} alt="PPMA" className="w-9 h-9 rounded-lg object-cover" />
+            ) : (
+              <div className="w-9 h-9 bg-saffron rounded-lg flex items-center justify-center font-bold text-sm">
+                PP
+              </div>
+            )}
             <div>
               <h2 className="font-bold text-sm">PPMA Admin</h2>
               <p className="text-xs text-gray-400 truncate">{adminEmail}</p>
@@ -84,9 +91,13 @@ export default function AdminLayout() {
 
       <div className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-navy text-white p-4 flex items-center justify-between">
         <Link to="/admin/dashboard" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-saffron rounded-lg flex items-center justify-center font-bold text-xs">
-            PP
-          </div>
+          {siteSettings.logo ? (
+            <img src={siteSettings.logo} alt="PPMA" className="w-8 h-8 rounded-lg object-cover" />
+          ) : (
+            <div className="w-8 h-8 bg-saffron rounded-lg flex items-center justify-center font-bold text-xs">
+              PP
+            </div>
+          )}
           <span className="font-bold text-sm">PPMA Admin</span>
         </Link>
         <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle sidebar">

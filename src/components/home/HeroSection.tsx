@@ -54,7 +54,7 @@ export default function HeroSection() {
             <img
               src={siteSettings.logo}
               alt={siteSettings.academyName}
-              className="w-24 h-24 mx-auto rounded-full object-cover border-2 border-saffron/50 mb-6"
+              className="w-28 h-28 mx-auto rounded-full object-cover border-4 border-saffron/50 shadow-lg shadow-saffron/20 mb-6"
             />
           ) : (
             <div className="w-24 h-24 mx-auto bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-saffron/50 mb-6">
