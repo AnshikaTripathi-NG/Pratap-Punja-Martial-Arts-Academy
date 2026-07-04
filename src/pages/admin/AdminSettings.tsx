@@ -56,6 +56,7 @@ export default function AdminSettings() {
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Instagram</label><input type="text" value={settings.socialLinks.instagram || ''} onChange={(e) => setSettings({ ...settings, socialLinks: { ...settings.socialLinks, instagram: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">YouTube</label><input type="text" value={settings.socialLinks.youtube || ''} onChange={(e) => setSettings({ ...settings, socialLinks: { ...settings.socialLinks, youtube: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Twitter</label><input type="text" value={settings.socialLinks.twitter || ''} onChange={(e) => setSettings({ ...settings, socialLinks: { ...settings.socialLinks, twitter: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" /></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn</label><input type="text" value={settings.socialLinks.linkedin || ''} onChange={(e) => setSettings({ ...settings, socialLinks: { ...settings.socialLinks, linkedin: e.target.value } })} className="w-full px-4 py-2 border rounded-lg" /></div>
           </div>
         </div>
       </div>

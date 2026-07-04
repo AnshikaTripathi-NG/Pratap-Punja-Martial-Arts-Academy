@@ -1,21 +1,47 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { FiPlay, FiX } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
+
+function getYouTubeId(url: string): string | null {
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  return match ? match[1] : null;
+}
 
 export default function HeroSection() {
   const { homeContent, siteSettings } = useData();
+  const [showVideo, setShowVideo] = useState(false);
+
+  const { heroBackgroundImage, heroVideo, heroSlogan } = homeContent;
+  const youtubeId = heroVideo ? getYouTubeId(heroVideo) : null;
+  const hasVideo = !!(heroVideo && (youtubeId || heroVideo.endsWith('.mp4') || heroVideo.endsWith('.webm')));
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 gradient-hero" />
-
-      <div className="absolute inset-0 opacity-20">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-saffron/30 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-royal-blue/30 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-india-green/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.3)_100%)]" />
+      {heroBackgroundImage ? (
+        <div className="absolute inset-0">
+          <img
+            src={heroBackgroundImage}
+            alt="Hero background"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.3)_100%)]" />
+        </div>
+      ) : (
+        <>
+          <div className="absolute inset-0 gradient-hero" />
+          <div className="absolute inset-0 opacity-20">
+            <div className="absolute top-20 left-10 w-72 h-72 bg-saffron/30 rounded-full blur-3xl" />
+            <div className="absolute bottom-20 right-10 w-96 h-96 bg-royal-blue/30 rounded-full blur-3xl" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-india-green/10 rounded-full blur-3xl" />
+          </div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.3)_100%)]" />
+        </>
+      )}
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
@@ -24,9 +50,17 @@ export default function HeroSection() {
           transition={{ duration: 0.8 }}
           className="mb-8"
         >
-          <div className="w-24 h-24 mx-auto bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-saffron/50 mb-6">
-            <span className="text-3xl font-bold text-saffron">PP</span>
-          </div>
+          {siteSettings.logo ? (
+            <img
+              src={siteSettings.logo}
+              alt={siteSettings.academyName}
+              className="w-24 h-24 mx-auto rounded-full object-cover border-2 border-saffron/50 mb-6"
+            />
+          ) : (
+            <div className="w-24 h-24 mx-auto bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-saffron/50 mb-6">
+              <span className="text-3xl font-bold text-saffron">PP</span>
+            </div>
+          )}
         </motion.div>
 
         <motion.h1
@@ -44,7 +78,7 @@ export default function HeroSection() {
           transition={{ delay: 0.5, duration: 0.8 }}
           className="text-xl md:text-2xl text-white/80 mb-4 font-light"
         >
-          {homeContent.heroSlogan}
+          {heroSlogan}
         </motion.p>
 
         <motion.div
@@ -76,6 +110,14 @@ export default function HeroSection() {
           >
             Explore Courses
           </Link>
+          {hasVideo && (
+            <button
+              onClick={() => setShowVideo(true)}
+              className="px-8 py-4 bg-white/10 backdrop-blur-md text-white font-bold rounded-lg border border-white/30 hover:bg-white/20 transition-all duration-300 transform hover:scale-105 text-lg flex items-center gap-2"
+            >
+              <FiPlay /> Watch Video
+            </button>
+          )}
         </motion.div>
       </div>
 
@@ -93,6 +135,44 @@ export default function HeroSection() {
           />
         </div>
       </motion.div>
+
+      {showVideo && hasVideo && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setShowVideo(false)}
+        >
+          <button
+            onClick={() => setShowVideo(false)}
+            className="absolute top-6 right-6 w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+            aria-label="Close video"
+          >
+            <FiX size={24} />
+          </button>
+          <div className="max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
+            {youtubeId ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1`}
+                title="Academy Video"
+                className="w-full aspect-video rounded-xl"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <video
+                controls
+                autoPlay
+                className="w-full rounded-xl"
+              >
+                <source src={heroVideo} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            )}
+          </div>
+        </motion.div>
+      )}
     </section>
   );
 }

@@ -206,8 +206,39 @@ function BlogModal({ blog, onClose }: { blog: Blog; onClose: () => void }) {
             ))}
           </div>
           <div className="prose max-w-none text-gray-600 leading-relaxed">
-            <p>{blog.description}</p>
-            <p className="mt-4">{blog.content}</p>
+            <p className="font-medium text-lg">{blog.description}</p>
+            <div className="mt-4 whitespace-pre-line">{blog.content}</div>
+            {blog.gallery.length > 0 && (
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                {blog.gallery.map((img, i) => (
+                  <img key={i} src={img} alt={`${blog.title} gallery ${i + 1}`} className="w-full rounded-lg object-cover h-48" loading="lazy" />
+                ))}
+              </div>
+            )}
+            {blog.videos.length > 0 && (
+              <div className="mt-6 space-y-4">
+                {blog.videos.map((video, i) => {
+                  const ytMatch = video.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                  if (ytMatch) {
+                    return (
+                      <iframe
+                        key={i}
+                        src={`https://www.youtube.com/embed/${ytMatch[1]}`}
+                        title={`${blog.title} video ${i + 1}`}
+                        className="w-full aspect-video rounded-lg"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    );
+                  }
+                  return (
+                    <video key={i} controls className="w-full rounded-lg">
+                      <source src={video} type="video/mp4" />
+                    </video>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </motion.div>

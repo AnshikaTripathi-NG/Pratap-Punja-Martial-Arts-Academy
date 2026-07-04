@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FiFacebook, FiInstagram, FiYoutube, FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
+import { FiFacebook, FiInstagram, FiYoutube, FiMail, FiPhone, FiMapPin, FiTwitter, FiLinkedin } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
 
 export default function Footer() {
@@ -12,9 +12,17 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-saffron rounded-full flex items-center justify-center font-bold text-sm text-white">
-                PP
-              </div>
+              {siteSettings.logo ? (
+                <img
+                  src={siteSettings.logo}
+                  alt={siteSettings.academyName}
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-10 h-10 bg-saffron rounded-full flex items-center justify-center font-bold text-sm text-white">
+                  PP
+                </div>
+              )}
               <h3 className="font-bold text-lg">{siteSettings.academyName}</h3>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
@@ -52,6 +60,28 @@ export default function Footer() {
                   aria-label="YouTube"
                 >
                   <FiYoutube size={18} />
+                </a>
+              )}
+              {socialLinks.twitter && (
+                <a
+                  href={socialLinks.twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-saffron transition-colors"
+                  aria-label="Twitter"
+                >
+                  <FiTwitter size={18} />
+                </a>
+              )}
+              {socialLinks.linkedin && (
+                <a
+                  href={socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-saffron transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <FiLinkedin size={18} />
                 </a>
               )}
             </div>

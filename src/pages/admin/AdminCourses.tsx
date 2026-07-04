@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiEye, FiEyeOff, FiArrowUp, FiArrowDown } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
-import type { Course } from '../../types';
+import type { Course, ScheduleItem } from '../../types';
 
 const emptyCourse: Course = {
   id: '',
@@ -22,6 +22,8 @@ const emptyCourse: Course = {
   updatedAt: new Date().toISOString().split('T')[0],
 };
 
+const emptySchedule: ScheduleItem = { day: '', time: '', session: '' };
+
 export default function AdminCourses() {
   const { courses, setCourses } = useData();
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
@@ -31,11 +33,12 @@ export default function AdminCourses() {
 
   const handleSave = () => {
     if (!editingCourse) return;
+    const now = new Date().toISOString().split('T')[0];
     if (isNew) {
-      const newCourse = { ...editingCourse, id: Date.now().toString(), order: courses.length + 1 };
+      const newCourse = { ...editingCourse, id: Date.now().toString(), order: courses.length + 1, updatedAt: now };
       setCourses([...courses, newCourse]);
     } else {
-      setCourses(courses.map((c) => (c.id === editingCourse.id ? editingCourse : c)));
+      setCourses(courses.map((c) => (c.id === editingCourse.id ? { ...editingCourse, updatedAt: now } : c)));
     }
     setEditingCourse(null);
     setIsNew(false);
@@ -64,6 +67,46 @@ export default function AdminCourses() {
       sorted[idx + 1] = { ...sorted[idx + 1], order: tempOrder };
     }
     setCourses([...sorted]);
+  };
+
+  const addSchedule = () => {
+    if (!editingCourse) return;
+    setEditingCourse({
+      ...editingCourse,
+      weeklySchedule: [...editingCourse.weeklySchedule, { ...emptySchedule }],
+    });
+  };
+
+  const updateSchedule = (index: number, field: keyof ScheduleItem, value: string) => {
+    if (!editingCourse) return;
+    const updated = [...editingCourse.weeklySchedule];
+    updated[index] = { ...updated[index], [field]: value };
+    setEditingCourse({ ...editingCourse, weeklySchedule: updated });
+  };
+
+  const removeSchedule = (index: number) => {
+    if (!editingCourse) return;
+    setEditingCourse({
+      ...editingCourse,
+      weeklySchedule: editingCourse.weeklySchedule.filter((_, i) => i !== index),
+    });
+  };
+
+  const addGalleryItem = () => {
+    if (!editingCourse) return;
+    setEditingCourse({ ...editingCourse, gallery: [...editingCourse.gallery, ''] });
+  };
+
+  const updateGalleryItem = (index: number, value: string) => {
+    if (!editingCourse) return;
+    const updated = [...editingCourse.gallery];
+    updated[index] = value;
+    setEditingCourse({ ...editingCourse, gallery: updated });
+  };
+
+  const removeGalleryItem = (index: number) => {
+    if (!editingCourse) return;
+    setEditingCourse({ ...editingCourse, gallery: editingCourse.gallery.filter((_, i) => i !== index) });
   };
 
   return (
@@ -180,6 +223,47 @@ export default function AdminCourses() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Benefits (one per line)</label>
                   <textarea rows={3} value={editingCourse.benefits.join('\n')} onChange={(e) => setEditingCourse({ ...editingCourse, benefits: e.target.value.split('\n').filter(Boolean) })} className="w-full px-4 py-2 border rounded-lg resize-none" />
                 </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-bold text-gray-800">Weekly Schedule</h4>
+                    <button onClick={addSchedule} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Session</button>
+                  </div>
+                  {editingCourse.weeklySchedule.map((s, i) => (
+                    <div key={i} className="bg-gray-50 rounded-lg p-3 mb-2 relative">
+                      <button onClick={() => removeSchedule(i)} className="absolute top-2 right-2 p-1 text-red-400 hover:text-red-600"><FiX size={14} /></button>
+                      <div className="grid grid-cols-3 gap-2">
+                        <select value={s.day} onChange={(e) => updateSchedule(i, 'day', e.target.value)} className="w-full px-3 py-1.5 border rounded text-sm bg-white">
+                          <option value="">Day</option>
+                          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                          <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                        </select>
+                        <input type="text" value={s.time} onChange={(e) => updateSchedule(i, 'time', e.target.value)} className="w-full px-3 py-1.5 border rounded text-sm" placeholder="Time" />
+                        <input type="text" value={s.session} onChange={(e) => updateSchedule(i, 'session', e.target.value)} className="w-full px-3 py-1.5 border rounded text-sm" placeholder="Session" />
+                      </div>
+                    </div>
+                  ))}
+                  {editingCourse.weeklySchedule.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">No schedule sessions added</p>
+                  )}
+                </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-bold text-gray-800">Gallery Images</h4>
+                    <button onClick={addGalleryItem} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Image</button>
+                  </div>
+                  {editingCourse.gallery.map((url, i) => (
+                    <div key={i} className="flex gap-2 mb-2">
+                      <input type="text" value={url} onChange={(e) => updateGalleryItem(i, e.target.value)} className="flex-1 px-3 py-1.5 border rounded text-sm" placeholder="Image URL" />
+                      <button onClick={() => removeGalleryItem(i)} className="p-1.5 text-red-400 hover:text-red-600"><FiX size={14} /></button>
+                    </div>
+                  ))}
+                  {editingCourse.gallery.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">No gallery images added</p>
+                  )}
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Video URL</label>
                   <input type="text" value={editingCourse.video} onChange={(e) => setEditingCourse({ ...editingCourse, video: e.target.value })} className="w-full px-4 py-2 border rounded-lg" placeholder="YouTube or MP4 URL" />

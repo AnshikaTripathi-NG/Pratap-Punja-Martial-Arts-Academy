@@ -111,6 +111,21 @@ export default function AdminFacilities() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Video URL</label>
                   <input type="text" value={editing.video} onChange={(e) => setEditing({ ...editing, video: e.target.value })} className="w-full px-4 py-2 border rounded-lg" placeholder="YouTube or MP4 URL" />
                 </div>
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-bold text-gray-800">Gallery Images</h4>
+                    <button onClick={() => setEditing({ ...editing, gallery: [...editing.gallery, ''] })} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Image</button>
+                  </div>
+                  {editing.gallery.map((url, i) => (
+                    <div key={i} className="flex gap-2 mb-2">
+                      <input type="text" value={url} onChange={(e) => { const updated = [...editing.gallery]; updated[i] = e.target.value; setEditing({ ...editing, gallery: updated }); }} className="flex-1 px-3 py-1.5 border rounded text-sm" placeholder="Image URL" />
+                      <button onClick={() => setEditing({ ...editing, gallery: editing.gallery.filter((_, idx) => idx !== i) })} className="p-1.5 text-red-400 hover:text-red-600"><FiX size={14} /></button>
+                    </div>
+                  ))}
+                  {editing.gallery.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">No gallery images added</p>
+                  )}
+                </div>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={editing.published} onChange={(e) => setEditing({ ...editing, published: e.target.checked })} className="rounded" />
                   <span className="text-sm text-gray-700">Published</span>

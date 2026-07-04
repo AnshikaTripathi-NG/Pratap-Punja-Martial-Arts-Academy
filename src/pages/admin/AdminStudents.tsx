@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiEye, FiEyeOff, FiSearch } from 'react-icons/fi';
 import { useData } from '../../context/DataContext';
-import type { Student, TournamentRecord } from '../../types';
+import type { Student, TournamentRecord, BeltProgress } from '../../types';
 
 const emptyStudent: Student = {
   id: '', name: '', photo: '', beltRank: '', martialArt: '',
@@ -14,6 +14,8 @@ const emptyTournament: TournamentRecord = {
   id: '', tournamentName: '', tournamentType: '', martialArt: '',
   category: '', medal: 'Gold', date: '', location: '', certificateImage: '',
 };
+
+const emptyBeltProgress: BeltProgress = { belt: '', date: '', certifiedBy: '' };
 
 export default function AdminStudents() {
   const { students, setStudents } = useData();
@@ -58,6 +60,57 @@ export default function AdminStudents() {
   const removeTournament = (index: number) => {
     if (!editing) return;
     setEditing({ ...editing, tournaments: editing.tournaments.filter((_, i) => i !== index) });
+  };
+
+  const addBeltProgress = () => {
+    if (!editing) return;
+    setEditing({ ...editing, beltProgression: [...editing.beltProgression, { ...emptyBeltProgress }] });
+  };
+
+  const updateBeltProgress = (index: number, field: keyof BeltProgress, value: string) => {
+    if (!editing) return;
+    const updated = [...editing.beltProgression];
+    updated[index] = { ...updated[index], [field]: value };
+    setEditing({ ...editing, beltProgression: updated });
+  };
+
+  const removeBeltProgress = (index: number) => {
+    if (!editing) return;
+    setEditing({ ...editing, beltProgression: editing.beltProgression.filter((_, i) => i !== index) });
+  };
+
+  const addGalleryItem = () => {
+    if (!editing) return;
+    setEditing({ ...editing, gallery: [...editing.gallery, ''] });
+  };
+
+  const updateGalleryItem = (index: number, value: string) => {
+    if (!editing) return;
+    const updated = [...editing.gallery];
+    updated[index] = value;
+    setEditing({ ...editing, gallery: updated });
+  };
+
+  const removeGalleryItem = (index: number) => {
+    if (!editing) return;
+    setEditing({ ...editing, gallery: editing.gallery.filter((_, i) => i !== index) });
+  };
+
+  const addVideoItem = () => {
+    if (!editing) return;
+    setEditing({ ...editing, videos: [...editing.videos, ''] });
+  };
+
+  const updateVideoItem = (index: number, value: string) => {
+    if (!editing) return;
+    const updated = [...editing.videos];
+    updated[index] = value;
+    setEditing({ ...editing, videos: updated });
+  };
+
+  const removeVideoItem = (index: number) => {
+    if (!editing) return;
+    setEditing({ ...editing, videos: editing.videos.filter((_, i) => i !== index) });
   };
 
   return (
@@ -147,6 +200,26 @@ export default function AdminStudents() {
 
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-bold text-gray-800">Belt Progression</h4>
+                    <button onClick={addBeltProgress} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Belt</button>
+                  </div>
+                  {editing.beltProgression.map((bp, i) => (
+                    <div key={i} className="bg-gray-50 rounded-lg p-3 mb-2 relative">
+                      <button onClick={() => removeBeltProgress(i)} className="absolute top-2 right-2 p-1 text-red-400 hover:text-red-600"><FiX size={14} /></button>
+                      <div className="grid grid-cols-3 gap-2">
+                        <input type="text" value={bp.belt} onChange={(e) => updateBeltProgress(i, 'belt', e.target.value)} className="w-full px-3 py-1.5 border rounded text-sm" placeholder="Belt Name" />
+                        <input type="date" value={bp.date} onChange={(e) => updateBeltProgress(i, 'date', e.target.value)} className="w-full px-3 py-1.5 border rounded text-sm" />
+                        <input type="text" value={bp.certifiedBy} onChange={(e) => updateBeltProgress(i, 'certifiedBy', e.target.value)} className="w-full px-3 py-1.5 border rounded text-sm" placeholder="Certified By" />
+                      </div>
+                    </div>
+                  ))}
+                  {editing.beltProgression.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">No belt progression added</p>
+                  )}
+                </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-3">
                     <h4 className="font-bold text-gray-800">Tournament Records</h4>
                     <button onClick={addTournament} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Tournament</button>
                   </div>
@@ -170,6 +243,39 @@ export default function AdminStudents() {
                     </div>
                   ))}
                 </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-bold text-gray-800">Gallery Images</h4>
+                    <button onClick={addGalleryItem} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Image</button>
+                  </div>
+                  {editing.gallery.map((url, i) => (
+                    <div key={i} className="flex gap-2 mb-2">
+                      <input type="text" value={url} onChange={(e) => updateGalleryItem(i, e.target.value)} className="flex-1 px-3 py-1.5 border rounded text-sm" placeholder="Image URL" />
+                      <button onClick={() => removeGalleryItem(i)} className="p-1.5 text-red-400 hover:text-red-600"><FiX size={14} /></button>
+                    </div>
+                  ))}
+                  {editing.gallery.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">No gallery images added</p>
+                  )}
+                </div>
+
+                <div className="border-t pt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-bold text-gray-800">Videos</h4>
+                    <button onClick={addVideoItem} className="flex items-center gap-1 px-3 py-1.5 text-sm text-royal-blue border border-royal-blue/20 rounded-lg hover:bg-royal-blue/5"><FiPlus size={14} /> Add Video</button>
+                  </div>
+                  {editing.videos.map((url, i) => (
+                    <div key={i} className="flex gap-2 mb-2">
+                      <input type="text" value={url} onChange={(e) => updateVideoItem(i, e.target.value)} className="flex-1 px-3 py-1.5 border rounded text-sm" placeholder="YouTube or MP4 URL" />
+                      <button onClick={() => removeVideoItem(i)} className="p-1.5 text-red-400 hover:text-red-600"><FiX size={14} /></button>
+                    </div>
+                  ))}
+                  {editing.videos.length === 0 && (
+                    <p className="text-sm text-gray-400 italic">No videos added</p>
+                  )}
+                </div>
+
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={editing.published} onChange={(e) => setEditing({ ...editing, published: e.target.checked })} className="rounded" />
                   <span className="text-sm text-gray-700">Published</span>
